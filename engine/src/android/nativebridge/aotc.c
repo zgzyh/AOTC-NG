@@ -238,17 +238,21 @@ static const char* signature(const char* shorty, uint32_t len, AotcJniCallType t
     return aotc_save_shorty(marked, len + 1);
 }
 
-static void* nb_typed_trampoline(void* handle, const char* name, const char* shorty, uint32_t len,
-                                 AotcJniCallType type) {
+static void* nb_typed_trampoline_from(void* handle, const char* name, const char* shorty, uint32_t len,
+                                      AotcJniCallType type, const char* via) {
     if (bridge_preparing() || !handle || !name) return NULL;
+    bool vm_callback = !strcmp(name, "JNI_OnLoad") || !strcmp(name, "JNI_OnUnload");
     void* host = host_handle(handle);
+    if (vm_callback) {
+        idiag("TRAMP", "ENTER %s via=%s host=%d shorty=%s len=%u type=%d",
+              name, via, host ? 1 : 0, shorty ? shorty : "(null)", len, (int)type);
+    }
     if (host) {
         void* symbol = dlsym(host, name);
         if (!symbol) seterr("no such native symbol %s", name);
         return symbol;
     }
     GuestLibrary* lib = (GuestLibrary*)handle;
-    bool vm_callback = !strcmp(name, "JNI_OnLoad") || !strcmp(name, "JNI_OnUnload");
     uint64_t fn = linker_symbol(lib, name);
     if (!fn && !vm_callback) {
         /* A native method may be implemented in a SIBLING guest library, not
@@ -277,6 +281,8 @@ static void* nb_typed_trampoline(void* handle, const char* name, const char* sho
     const char* saved = signature(shorty, len, type);
     if (!saved) {
         seterr("invalid or unavailable JNI signature");
+        idiag("TRAMP", "BAD_SIG %s via=%s shorty=%s len=%u type=%d -> NULL",
+              name, via, shorty ? shorty : "(null)", len, (int)type);
         return NULL;
     }
     if (vm_callback) {
@@ -291,8 +297,12 @@ static void* nb_typed_trampoline(void* handle, const char* name, const char* sho
     }
     return aotc_make_trampoline(name, fn, saved);
 }
+static void* nb_typed_trampoline(void* handle, const char* name, const char* shorty, uint32_t len,
+                                 AotcJniCallType type) {
+    return nb_typed_trampoline_from(handle, name, shorty, len, type, "typed");
+}
 static void* nb_get_trampoline(void* handle, const char* name, const char* shorty, uint32_t len) {
-    return nb_typed_trampoline(handle, name, shorty, len, AOTC_JNI_REGULAR);
+    return nb_typed_trampoline_from(handle, name, shorty, len, AOTC_JNI_REGULAR, "legacy");
 }
 
 static bool nb_guest_pointer(const void* method) {
