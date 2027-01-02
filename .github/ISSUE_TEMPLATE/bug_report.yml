@@ -1,0 +1,159 @@
+name: 应用问题 · App bug report
+description: ARM64 应用在 AOTC-NG 下的加载、启动、渲染或功能异常
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先看 [兼容性和性能实测](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/ANDROID16-17.md) 与[第九轮集成验证](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/review/round-9-runtime.md)里的失败分类，确认不是已记录的问题。
+
+        **ABI 选择、进入启动页、功能可用是三件独立的事**，请在下面分开填写。`[LOAD] OK` 只说明一次库加载成功，不能证明应用可用。
+
+        **换过桥接库之后必须先清掉缓存并重新预编译**：旧分派策略生成的对象不能被新版 `load-only` 复用，否则会出现与代码无关的失败。请确认你是在新缓存上复现的。
+
+  - type: checkboxes
+    id: precheck
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已在干净镜像（可丢弃模拟器或快照）上复现，而不是日常使用中的设备
+          required: true
+        - label: 我已核对安装后的 `primaryCpuAbi` 为 `arm64-v8a`
+          required: true
+        - label: 我记录了实际挂载的桥接库 SHA-256（`sha256sum prebuilt/libaotc.so` 或自建产物）
+          required: true
+        - label: 若更换过桥接库，我已清除旧缓存并重新预编译后再复现
+          required: true
+        - label: 我已阅读 docs/ANDROID16-17.md 与 round-9 的失败分类，确认不是已记录问题
+          required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: 问题类别
+      description: 选最接近的一项；后续字段按实际填写，不适用的写「不适用」。
+      options:
+        - 找不到 / 无法加载 .so（`[LOAD] FAIL`）
+        - 缺少 HLE 符号（`[missing]`）
+        - 启动即崩溃（`aotc-fatal` / `GUEST_ABORT` / `Fatal signal`）
+        - 跳到未编译地址（`NO_CODE`）
+        - 启动页 / 黑屏 / 灰屏 / 画面不更新
+        - 某个功能结果错误或无效
+        - ANR / 卡死 / 主线程阻塞
+        - ABI 未选中 arm64-v8a
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: 能填的都填，不确定写「未确认」。设备上可先跑 `su -c 'sh /sdcard/aotc-ng/scripts/verify.sh'`，把报告前几行贴进来。
+      value: |
+        - 系统版本 / API 级别（如 Android 16 QPR2 / 36）：
+        - 镜像或设备（型号、userdebug/eng、KVM、GPU/SwiftShader）：
+        - 屏幕分辨率与 dpi（截图对照用）：
+        - 桥接库 SHA-256（完整或前 12 位）：
+        - 桥接库来源（仓库 prebuilt / 自行构建，构建命令）：
+        - 安装方式（`prebuilt/scripts/install.sh` / 手动挂载 / 探针 APK）：
+        - 运行模式（默认 `hybrid` / `AOTC_MODE=static` / `load-only`）：
+        - 是否安装可选 guest 目录：是 / 否
+        - verify.sh 报告（`ro.dalvik.vm.native.bridge`、`ro.dalvik.vm.isa.arm64`、`ro.product.cpu.abilist`、映射进程数）：
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: app
+    attributes:
+      label: 应用信息
+      description: 商店样本按 SHA-256 固定，请给出可核对的摘要；自建或内部应用注明来源。
+      value: |
+        - 包名：
+        - 版本：
+        - 来源（F-Droid / 应用宝 / 自建 / 其他）：
+        - APK SHA-256：
+        - APK 内原生库目录（应只有 `lib/arm64-v8a`）：
+        - 安装后 `dumpsys package <包名>` 的 `primaryCpuAbi`：
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从安装到问题出现的最短路径，逐条列出，包含所有点击的界面文字。
+      placeholder: |
+        1. 安装 APK …
+        2. 打开 …
+        3. 点击「…」
+        4. 观察到 …
+    validations:
+      required: true
+
+  - type: textarea
+    id: checks
+    attributes:
+      label: 现象与检查项
+      description: 四项分开写，不适用的写「不适用」。
+      value: |
+        - ABI 选择：`primaryCpuAbi` 的值，是否选中 arm64-v8a
+        - 是否进入启动页 / 前台：
+        - 功能是否可用（哪个功能、期望结果与实际结果）：
+        - 是否崩溃或 ANR，进程是否更换：
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: |
+        采集：`adb logcat -s aotc-diag aotc-jni aotc-guest aotc-fatal AndroidRuntime DEBUG`
+        请贴**第一条**异常及其附近上下文，而不是整段日志。崩溃另附 tombstone 的 signal/code/fault addr 与首帧回溯；ANR 附主线程栈。
+      placeholder: |
+        E aotc-fatal: ...
+        E AndroidRuntime: FATAL EXCEPTION: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: missing
+    attributes:
+      label: 缺失的库或符号
+      description: 若日志出现 `[LOAD] FAIL library "X" not found` 或 `[missing] <符号>`，请列出名称，并说明该库是否存在于 APK 内、是否存在于 `prebuilt/guest/lib64/arm64/`。没有则写「无」。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: comparison
+    attributes:
+      label: 同一 APK 在系统 NDK Translation 下的对照结果
+      description: 用来区分桥接层问题与应用/环境问题，请务必实测后填写。
+      options:
+        - 系统 NDK Translation 也失败（同样现象）
+        - 系统 NDK Translation 正常，只有 AOTC 失败
+        - 未测试
+        - 该系统没有 NDK Translation
+    validations:
+      required: true
+
+  - type: textarea
+    id: minimal
+    attributes:
+      label: 最小复现
+      description: 若能缩到 `engine/src/android/tests/apk/` 探针，请说明改动与失败断言；不能则写「暂未缩小」。
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图、录屏与其他补充
+      description: 可直接拖入图片。请勿上传用户数据、商店 APK、签名密钥或设备凭据。
+    validations:
+      required: false
