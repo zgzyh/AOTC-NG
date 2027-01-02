@@ -3,9 +3,9 @@ contact_links:
   - name: 兼容性和性能实测 · Compatibility and results
     url: https://github.com/YHYxxc/AOTC-NG/blob/main/docs/ANDROID16-17.md
     about: 先确认问题是否已在实测与已知失败项中记录。
-  - name: 第九轮集成验证与失败分类 · Round 9 runtime
-    url: https://github.com/YHYxxc/AOTC-NG/blob/main/docs/review/round-9-runtime.md
-    about: 60 款应用的恢复、NO_CODE 偏移、崩溃与 ANR 分类，报告前先对照。
+  - name: 最新一轮集成验证与失败分类 · Latest round
+    url: https://github.com/YHYxxc/AOTC-NG/blob/main/docs/review/README.md
+    about: 各轮报告索引，最新一轮在最前；含恢复情况、NO_CODE 偏移、崩溃与 ANR 分类，报告前先对照。
   - name: 构建和验证 · Build and verification
     url: https://github.com/YHYxxc/AOTC-NG/blob/main/docs/BUILD.md
     about: 构建环境、NDK 版本、探针与分层检查命令。
