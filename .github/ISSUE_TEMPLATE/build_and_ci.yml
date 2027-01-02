@@ -1,0 +1,83 @@
+name: 构建或 CI 失败 · Build / CI failure
+description: scripts 构建、预构建工作流、PR Checks 或商店/文档测试失败
+title: "[ci] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先看[构建和验证](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/BUILD.md)。构建需要独立的 ScarletNX 树、NDK r26d 与固定 commit，环境不符会直接失败。
+
+        如果是 PR 上的红色检查，请附运行链接并指出是哪个作业；PR Checks 与手动预构建、商店对照是三个不同的工作流。
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 失败阶段
+      options:
+        - scripts/prepare_gfx.sh（图形输入）
+        - scripts/build.sh（编译桥接库）
+        - scripts/package.sh（打包与摘要）
+        - scripts/verify_logic.py 或 tests/device-fixture.sh
+        - PR Checks 的某个作业（Source Quality / Package Integrity / Native Unit Tests / Python Tests / Device Scripts）
+        - prebuilt.yml（手动预构建与探针）
+        - compatibility.yml（商店应用 / document / koreader 语料）
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 提交与环境
+      description: 便于别人复现到同一状态。
+      value: |
+        - 仓库与提交哈希（若是 PR，附 PR 号与 head SHA）：
+        - 运行链接（Actions URL）：
+        - NDK 版本：
+        - ScarletNX commit：
+        - 期望的桥接库 SHA-256（若已产出）：
+        - 主机系统与工具版本（cmake / ninja / clang / python）：
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: 执行的命令与失败输出
+      description: 给出完整命令，并贴失败输出尾部约 30 行；构建日志在 `scripts/build.log`，请勿只贴最后一行。
+      placeholder: |
+        $ bash scripts/build.sh
+        ...
+        ERROR: ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: repro
+    attributes:
+      label: 本地能否复现
+      options:
+        - 本地可稳定复现
+        - 本地偶发
+        - 只在 CI 上出现
+        - 未尝试
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果与实际结果
+      description: 若与上一次通过的构建相比发生了变化，请说明变化点（例如只换了 NDK 或只改了一个文件）。
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其他补充
+      description: 相关日志片段、产物摘要或截图。请勿上传签名密钥与设备凭据。
+    validations:
+      required: false
