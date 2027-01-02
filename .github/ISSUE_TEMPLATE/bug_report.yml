@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        先看 [兼容性和性能实测](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/ANDROID16-17.md) 与[第九轮集成验证](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/review/round-9-runtime.md)里的失败分类，确认不是已记录的问题。
+        先看 [兼容性和性能实测](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/ANDROID16-17.md) 与[第x轮集成验证](https://github.com/YHYxxc/AOTC-NG/blob/main/docs/review/)里的失败分类，确认不是已记录的问题。
 
         **ABI 选择、进入启动页、功能可用是三件独立的事**，请在下面分开填写。`[LOAD] OK` 只说明一次库加载成功，不能证明应用可用。
 
